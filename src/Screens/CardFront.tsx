@@ -5,7 +5,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 import { AppColors } from "../Constant/Colors";
 
-type StudyScreenProps = {
+type CardFrontProps = {
   courseTitle?: string;
   currentCardNumber?: number;
   totalCards?: number;
@@ -17,7 +17,7 @@ type StudyScreenProps = {
   onSettings?: () => void;
 };
 
-export default function StudyScreen({
+export default function CardFront({
   courseTitle = "Medical Terminology",
   currentCardNumber = 12,
   totalCards = 20,
@@ -27,7 +27,7 @@ export default function StudyScreen({
   onOptions,
   onQuickAction,
   onSettings,
-}: StudyScreenProps) {
+}: CardFrontProps) {
   const [isRevealed, setIsRevealed] = useState(false);
 
   const progressPercent = (currentCardNumber / totalCards) * 100;

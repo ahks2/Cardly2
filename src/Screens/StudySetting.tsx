@@ -38,7 +38,7 @@ const MAX_NEW_CARDS = 100;
 const MIN_REVIEW_CARDS = 0;
 const MAX_REVIEW_CARDS = 500;
 
-export default function StudySettingsScreen({
+export default function StudySetting({
   initialNewCardsPerDay = 20,
   initialMaxReviewCards = 100,
   initialCardOrder = "Random",

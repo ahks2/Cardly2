@@ -14,6 +14,8 @@ import {
   vs,
 } from "react-native-size-matters";
 import { Ionicons } from "@expo/vector-icons";
+import ChosenCourse from "./ChosenCourse";
+import { useNavigation } from "@react-navigation/native";
 
 // --- MOCK DATA ---
 const COURSES = [
@@ -47,6 +49,7 @@ const COURSES = [
 ];
 
 export default function Home() {
+  const navigation = useNavigation();
   return (
     <ScrollView
       style={styles.container}
@@ -133,7 +136,11 @@ export default function Home() {
 
       <View style={styles.coursesContainer}>
         {COURSES.map((course) => (
-          <View key={course.id} style={styles.courseItem}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("ChosenCourse")}
+            key={course.id}
+            style={styles.courseItem}
+          >
             <View
               style={[
                 styles.courseIconWrap,
@@ -165,7 +172,7 @@ export default function Home() {
                 />
               </View>
             </View>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     </ScrollView>

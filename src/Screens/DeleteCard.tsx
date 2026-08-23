@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { AppColors } from "../Constant/Colors";
 
-type DeleteCardScreenProps = {
+type DeleteCardProps = {
   frontText?: string;
   backText?: string;
   onBack?: () => void;
@@ -19,13 +19,13 @@ type DeleteCardScreenProps = {
   onCancel?: () => void;
 };
 
-export default function DeleteCardScreen({
+export default function DeleteCard({
   frontText = "What is the medical term for high blood pressure?",
   backText = "Hypertension",
   onBack,
   onDelete,
   onCancel,
-}: DeleteCardScreenProps) {
+}: DeleteCardProps) {
   const handleDelete = () => {
     Alert.alert(
       "Delete Card",

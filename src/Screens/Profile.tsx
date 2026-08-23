@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -10,73 +10,30 @@ import { Ionicons } from "@expo/vector-icons";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 import { AppColors } from "../Constant/Colors";
-
-type SettingsItemProps = {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  subtitle?: string;
-  showChevron?: boolean;
-  rightElement?: React.ReactNode;
-  isDanger?: boolean;
-  onPress?: () => void;
-};
-
-const SettingsItem = ({
-  icon,
-  title,
-  subtitle,
-  showChevron = true,
-  rightElement,
-  isDanger = false,
-  onPress,
-}: SettingsItemProps) => {
-  return (
-    <TouchableOpacity
-      style={styles.settingsItem}
-      activeOpacity={0.75}
-      onPress={onPress}
-    >
-      <View
-        style={[
-          styles.settingIconContainer,
-          isDanger && styles.settingIconContainerDanger,
-        ]}
-      >
-        <Ionicons
-          name={icon}
-          size={moderateScale(19)}
-          color={isDanger ? AppColors.danger : AppColors.textSecondary}
-        />
-      </View>
-
-      <View style={styles.settingTextContainer}>
-        <Text style={[styles.settingTitle, isDanger && styles.dangerText]}>
-          {title}
-        </Text>
-
-        {!!subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
-      </View>
-
-      {rightElement}
-
-      {showChevron && (
-        <Ionicons
-          name="chevron-forward"
-          size={moderateScale(19)}
-          color={AppColors.textMuted}
-        />
-      )}
-    </TouchableOpacity>
-  );
-};
+import Syncing from "./Syncing";
+import Subscription from "./Subscription";
+import StudySetting from "./StudySetting";
+import SettingsItem from "../Components/SettingsItem";
 
 export default function Profile() {
+  const [activeSection, setActiveSection] = useState("");
+
   const handleLogOut = () => {
     // Later:
     // await signOut();
     // navigation.replace("Auth");
     console.log("Log out pressed");
   };
+
+  if (activeSection === "Subscription") {
+    return <Subscription onBack={() => setActiveSection("")} />;
+  }
+  if (activeSection === "StudySetting") {
+    return <StudySetting onBack={() => setActiveSection("")} />;
+  }
+  if (activeSection === "Syncing") {
+    return <Syncing onBack={() => setActiveSection("")} />;
+  }
 
   return (
     <View style={styles.container}>
@@ -109,7 +66,11 @@ export default function Profile() {
           <Text style={styles.userName}>Alex Johnson</Text>
           <Text style={styles.email}>alex@email.com</Text>
 
-          <TouchableOpacity style={styles.premiumBadge} activeOpacity={0.8}>
+          <TouchableOpacity
+            onPress={() => setActiveSection("Subscription")}
+            style={styles.premiumBadge}
+            activeOpacity={0.8}
+          >
             <Ionicons name="diamond" size={moderateScale(13)} color="#FFFFFF" />
             <Text style={styles.premiumBadgeText}>Premium</Text>
           </TouchableOpacity>
@@ -125,7 +86,7 @@ export default function Profile() {
             rightElement={
               <Text style={styles.subscriptionText}>Premium Monthly</Text>
             }
-            onPress={() => console.log("Subscription pressed")}
+            onPress={() => setActiveSection("Subscription")}
           />
 
           <View style={styles.divider} />
@@ -134,7 +95,7 @@ export default function Profile() {
             icon="settings-outline"
             title="Study Settings"
             subtitle="20 new / 100 reviews"
-            onPress={() => console.log("Study settings pressed")}
+            onPress={() => setActiveSection("StudySetting")}
           />
 
           <View style={styles.divider} />
@@ -143,7 +104,7 @@ export default function Profile() {
             icon="cloud-outline"
             title="Data & Sync"
             subtitle="Last sync: 2m ago"
-            onPress={() => console.log("Data and sync pressed")}
+            onPress={() => setActiveSection("Syncing")}
           />
 
           <View style={styles.divider} />
@@ -299,54 +260,11 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
 
-  settingsItem: {
-    minHeight: verticalScale(62),
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(10),
-  },
-
-  settingIconContainer: {
-    width: scale(34),
-    height: scale(34),
-    borderRadius: scale(17),
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(10),
-    backgroundColor: AppColors.surfaceSoft,
-  },
-
-  settingIconContainerDanger: {
-    backgroundColor: "#FFF0F0",
-  },
-
-  settingTextContainer: {
-    flex: 1,
-  },
-
-  settingTitle: {
-    fontSize: moderateScale(13),
-    fontWeight: "700",
-    color: AppColors.textPrimary,
-  },
-
-  settingSubtitle: {
-    marginTop: verticalScale(3),
-    fontSize: moderateScale(10),
-    fontWeight: "500",
-    color: AppColors.textSecondary,
-  },
-
   subscriptionText: {
     marginRight: scale(8),
     fontSize: moderateScale(10),
     fontWeight: "600",
     color: AppColors.textSecondary,
-  },
-
-  dangerText: {
-    color: AppColors.danger,
   },
 
   divider: {

@@ -21,7 +21,7 @@ type SubscriptionScreenProps = {
   initialSelectedPlan?: PlanType;
 };
 
-export default function SubscriptionScreen({
+export default function Subscription({
   onBack,
   onStartplusTrial,
   onRestorePurchases,

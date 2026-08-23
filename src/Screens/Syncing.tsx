@@ -20,7 +20,7 @@ type SyncingScreenProps = {
   onSyncComplete?: () => void;
 };
 
-export default function SyncingScreen({
+export default function Syncing({
   progress,
   autoProgress = false,
   onBack,

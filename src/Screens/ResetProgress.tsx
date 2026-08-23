@@ -12,19 +12,19 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 import { AppColors } from "../Constant/Colors";
 
-type ResetProgressScreenProps = {
+type ResetProgressProps = {
   courseTitle?: string;
   onBack?: () => void;
   onConfirmReset?: () => Promise<void> | void;
   onCancel?: () => void;
 };
 
-export default function ResetProgressScreen({
+export default function ResetProgress({
   courseTitle = "Medical Terminology",
   onBack,
   onConfirmReset,
   onCancel,
-}: ResetProgressScreenProps) {
+}: ResetProgressProps) {
   const [isResetting, setIsResetting] = useState(false);
 
   const handleResetPress = async () => {

@@ -14,7 +14,7 @@ import { AppColors } from "../Constant/Colors";
 
 type Rating = "Again" | "Hard" | "Good" | "Easy";
 
-type StudyScreenProps = {
+type CardBackProps = {
   courseTitle?: string;
   currentCardNumber?: number;
   totalCards?: number;
@@ -58,7 +58,7 @@ const RATINGS: {
   },
 ];
 
-export default function StudyScreen({
+export default function CardBack({
   courseTitle = "Medical Terminology",
   currentCardNumber = 12,
   totalCards = 20,
@@ -68,7 +68,7 @@ export default function StudyScreen({
   onOptions,
   onNextCard,
   onRate,
-}: StudyScreenProps) {
+}: CardBackProps) {
   const [isRevealed, setIsRevealed] = useState(true);
   const [note, setNote] = useState("");
 

@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 import { AppColors } from "../Constant/Colors";
+import { useNavigation } from "@react-navigation/native";
 
 type CategoryItem = {
   id: string;
@@ -21,7 +22,7 @@ type CategoryItem = {
   iconBg: string;
 };
 
-type CourseDetailScreenProps = {
+type ChosenCourseProps = {
   courseTitle?: string;
   totalCards?: number;
   progressPercent?: number;
@@ -66,7 +67,7 @@ const DEFAULT_CATEGORIES: CategoryItem[] = [
   },
 ];
 
-export default function CourseDetailScreen({
+export default function ChosenCourse({
   courseTitle = "Medical Terminology",
   totalCards = 1250,
   progressPercent = 75,
@@ -74,7 +75,7 @@ export default function CourseDetailScreen({
   onBack,
   onSelectCategory,
   onResetProgress,
-}: CourseDetailScreenProps) {
+}: ChosenCourseProps) {
   const handleReset = () => {
     Alert.alert(
       "Reset Progress",
@@ -89,7 +90,7 @@ export default function CourseDetailScreen({
       ],
     );
   };
-
+  const navigation = useNavigation();
   return (
     <View style={styles.container}>
       <ScrollView
@@ -214,7 +215,10 @@ export default function CourseDetailScreen({
         <TouchableOpacity
           style={styles.resetButton}
           activeOpacity={0.85}
-          onPress={handleReset}
+          onPress={() => {
+            navigation.navigate("ResetProgress");
+            // handleReset
+          }}
         >
           <Text style={styles.resetFireEmoji}>🔥</Text>
           <Text style={styles.resetButtonText}>Reset Course Progress</Text>
