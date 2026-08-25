@@ -6,9 +6,9 @@ import { moderateScale, verticalScale } from "react-native-size-matters";
 
 import Home from "../Screens/Home";
 import Review from "../Screens/Review";
-import Cources from "../Screens/Cources";
 import Profile from "../Screens/Profile";
 import { AppColors } from "../Constant/Colors";
+import Courses from "../Screens/Courses";
 
 const Tabs = createBottomTabNavigator();
 
@@ -38,7 +38,7 @@ const BottomTabsNavigation = () => {
             iconName = focused ? "albums" : "albums-outline";
           }
 
-          if (route.name === "Cources") {
+          if (route.name === "Courses") {
             iconName = focused ? "book" : "book-outline";
           }
 
@@ -73,10 +73,9 @@ const BottomTabsNavigation = () => {
       />
 
       <Tabs.Screen
-        name="Cources"
-        component={Cources}
+        name="Courses"
+        component={Courses}
         options={{
-          // Keeps your existing route name but displays the correct word.
           tabBarLabel: "Courses",
         }}
       />

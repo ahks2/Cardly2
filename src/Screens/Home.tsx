@@ -13,10 +13,9 @@ import {
   s,
   vs,
 } from "react-native-size-matters";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import ChosenCourse from "./ChosenCourse";
 import { useNavigation } from "@react-navigation/native";
-
 // --- MOCK DATA ---
 const COURSES = [
   {
@@ -59,11 +58,14 @@ export default function Home() {
       {/* HEADER */}
       <View style={styles.header}>
         <Text style={styles.greeting}>Good morning, Alex! 👋</Text>
-        <TouchableOpacity style={styles.bellButton}>
-          <Ionicons
-            name="notifications"
-            size={moderateScale(24)}
-            color="#1C1C3A"
+        <TouchableOpacity
+          style={styles.bellButton}
+          onPress={() => navigation.navigate("FlashCardDescription")}
+        >
+          <MaterialIcons
+            name="add-circle"
+            size={moderateScale(30)}
+            color="#6C48FA"
           />
         </TouchableOpacity>
       </View>
@@ -136,11 +138,7 @@ export default function Home() {
 
       <View style={styles.coursesContainer}>
         {COURSES.map((course) => (
-          <TouchableOpacity
-            onPress={() => navigation.navigate("ChosenCourse")}
-            key={course.id}
-            style={styles.courseItem}
-          >
+          <TouchableOpacity key={course.id} style={styles.courseItem}>
             <View
               style={[
                 styles.courseIconWrap,

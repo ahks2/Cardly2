@@ -4,6 +4,10 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import BottomTabsNavigation from "./BottomTabsNavigation";
 import ChosenCourse from "../Screens/ChosenCourse";
 import ResetProgress from "../Screens/ResetProgress";
+import CreateDeckScreen from "../Screens/FlashCardDescription";
+import DeckCardsScreen from "../Screens/FlashCardsCreation";
+import FlashCardDescription from "../Screens/FlashCardDescription";
+import FlashCardsCreation from "../Screens/FlashCardsCreation";
 
 const Tabs = createNativeStackNavigator();
 const MainAppNavigation = () => {
@@ -12,6 +16,11 @@ const MainAppNavigation = () => {
       <Tabs.Screen name="BottomTabs" component={BottomTabsNavigation} />
       <Tabs.Screen name="ChosenCourse" component={ChosenCourse} />
       <Tabs.Screen name="ResetProgress" component={ResetProgress} />
+      <Tabs.Screen
+        name="FlashCardDescription"
+        component={FlashCardDescription}
+      />
+      <Tabs.Screen name="FlashCardsCreation" component={FlashCardsCreation} />
     </Tabs.Navigator>
   );
 };
