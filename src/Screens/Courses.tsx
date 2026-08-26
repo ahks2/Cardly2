@@ -12,6 +12,7 @@ import {
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import { useAuth } from "../Context/AuthContext";
 
 import { AppColors } from "../Constant/Colors";
 import { getDecks, StoredDeck } from "../Data/Database";
@@ -40,7 +41,7 @@ const getBadgeColor = (id: string): string => {
 
 export default function Courses() {
   const navigation = useNavigation<any>();
-
+  const { user } = useAuth();
   const [decks, setDecks] = useState<StoredDeck[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState<CourseStatus>("All");
@@ -52,13 +53,30 @@ export default function Courses() {
       let isActive = true;
 
       const fetchSavedDecks = async () => {
+        if (isActive) {
+          setLoading(true);
+        }
+
         try {
-          const savedDecks = await getDecks();
+          // Do not load all local decks when no user is authenticated.
+          if (!user?.id) {
+            if (isActive) {
+              setDecks([]);
+            }
+            return;
+          }
+
+          const savedDecks = await getDecks(user.id);
+
           if (isActive) {
             setDecks(savedDecks);
           }
         } catch (error) {
           console.error("Error loading decks from storage:", error);
+
+          if (isActive) {
+            setDecks([]);
+          }
         } finally {
           if (isActive) {
             setLoading(false);
@@ -71,16 +89,23 @@ export default function Courses() {
       return () => {
         isActive = false;
       };
-    }, []),
+    }, [user?.id]),
   );
 
   const formattedCourses = useMemo(() => {
     return decks.map((deck) => {
-      const cardCount = Object.keys(deck.cards || {}).length;
-      // Default progress calculation (can be tied to review stats later)
-      const progress = 0;
+      const cards = Object.values(deck.cards || {});
+      const cardCount = cards.length;
+
+      const studiedCardCount = cards.filter(
+        (card) => (card.reps ?? 0) > 0,
+      ).length;
+
+      const progress =
+        cardCount > 0 ? Math.round((studiedCardCount / cardCount) * 100) : 0;
+
       const status: "In Progress" | "Completed" =
-        progress === 100 ? "Completed" : "In Progress";
+        cardCount > 0 && progress === 100 ? "Completed" : "In Progress";
 
       return {
         id: deck.id,
@@ -89,7 +114,10 @@ export default function Courses() {
         cardsLabel: `${cardCount} card${cardCount === 1 ? "" : "s"}`,
         progress,
         cover: deck.cover,
-        backgroundColor: getBadgeColor(deck.id),
+        backgroundColor:
+          deck.cover?.type === "color"
+            ? deck.cover.value
+            : getBadgeColor(deck.id),
         progressColor: "#42B883",
         status,
       };

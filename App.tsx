@@ -4,12 +4,15 @@ import Home from "./src/Screens/Home";
 import AppSafeView from "./src/Components/AppSafeView";
 import { NavigationContainer } from "@react-navigation/native";
 import MainAppNavigation from "./src/Navigation/MainAppNavigation";
+import { AuthProvider } from "./src/Context/AuthContext";
 export default function App() {
   return (
     <AppSafeView>
-      <NavigationContainer>
-        <MainAppNavigation />
-      </NavigationContainer>
+      <AuthProvider>
+        <NavigationContainer>
+          <MainAppNavigation />
+        </NavigationContainer>
+      </AuthProvider>
     </AppSafeView>
   );
 }

@@ -69,7 +69,6 @@ export default function CardBack({
   onNextCard,
   onRate,
 }: CardBackProps) {
-  const [isRevealed, setIsRevealed] = useState(true);
   const [note, setNote] = useState("");
 
   const progress = currentCardNumber / totalCards;
@@ -131,17 +130,11 @@ export default function CardBack({
         {/* Flashcard */}
         <TouchableOpacity
           activeOpacity={0.95}
-          onPress={() => setIsRevealed((previous) => !previous)}
-          style={[
-            styles.flashcard,
-            isRevealed ? styles.answerCard : styles.questionCard,
-          ]}
+          style={[styles.flashcard, styles.answerCard]}
         >
           <View style={styles.tape} />
 
-          <Text style={styles.flashcardText}>
-            {isRevealed ? answer : question}
-          </Text>
+          <Text style={styles.flashcardText}>{answer}</Text>
 
           {/* Cat mascot */}
           <View style={styles.catContainer}>

@@ -19,22 +19,15 @@ type CardFrontProps = {
 
 export default function CardFront({
   courseTitle = "Medical Terminology",
-  currentCardNumber = 12,
-  totalCards = 20,
-  question = "What is the medical term for high blood pressure?",
-  answer = "Hypertension",
+  currentCardNumber = 1,
+  totalCards = 1,
+  question = "",
   onBack,
   onOptions,
   onQuickAction,
   onSettings,
 }: CardFrontProps) {
-  const [isRevealed, setIsRevealed] = useState(false);
-
   const progressPercent = (currentCardNumber / totalCards) * 100;
-
-  const toggleReveal = () => {
-    setIsRevealed((prev) => !prev);
-  };
 
   return (
     <View style={styles.container}>
@@ -93,7 +86,7 @@ export default function CardFront({
         <TouchableOpacity
           style={styles.cardContainer}
           activeOpacity={0.95}
-          onPress={toggleReveal}
+          onPress={onQuickAction}
         >
           {/* Inner Note / Paper */}
           <View style={styles.noteSheet}>
@@ -101,9 +94,7 @@ export default function CardFront({
             <View style={styles.washiTape} />
 
             <View style={styles.noteContent}>
-              <Text style={styles.cardPromptText}>
-                {isRevealed ? answer : question}
-              </Text>
+              <Text style={styles.cardPromptText}>{question}</Text>
             </View>
           </View>
 
@@ -116,14 +107,12 @@ export default function CardFront({
           <View style={styles.revealFooter}>
             <View style={styles.eyeIconWrapper}>
               <Ionicons
-                name={isRevealed ? "eye-off-outline" : "eye-outline"}
+                name="eye-outline"
                 size={moderateScale(24)}
                 color="#FFFFFF"
               />
             </View>
-            <Text style={styles.revealText}>
-              {isRevealed ? "Tap to view question" : "Tap to reveal answer"}
-            </Text>
+            <Text style={styles.revealText}>Tap to reveal answer</Text>
           </View>
         </TouchableOpacity>
       </View>

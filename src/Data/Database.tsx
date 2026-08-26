@@ -1,207 +1,320 @@
 import * as FileSystem from "expo-file-system/legacy";
-import { DeckCover } from "../Screens/FlashCardDescription";
+
+const DB_FILE = `${FileSystem.documentDirectory}CardlyDatabase.json`;
+
+export type DeckCover =
+  | { type: "emoji"; value: string }
+  | { type: "image"; value: string }
+  | { type: "color"; value: string };
 
 export type StoredCard = {
   id: string;
   front: string;
   back: string;
+  createdAt: string;
+  updatedAt: string;
+  state?: number; // 0: New, 1: Learning, 2: Review, 3: Relearning
+  due?: string;
+  stability?: number;
+  difficulty?: number;
+  elapsed_days?: number;
+  scheduled_days?: number;
+  reps?: number;
+  lapses?: number;
+  last_review?: string;
 };
 
 export type StoredDeck = {
   id: string;
+  user_id?: string | number | null;
   title: string;
   description: string;
   cover: DeckCover;
   cards: Record<string, StoredCard>;
+  server_id?: number | string | null;
   createdAt: string;
   updatedAt: string;
 };
 
-type CreateDeckPayload = {
+export type CreateDeckPayload = {
+  user_id?: string | number | null;
   title: string;
   description: string;
   cover: DeckCover;
   cards: Record<string, StoredCard>;
+  server_id?: number | string | null;
 };
 
-type CardlyDatabase = {
+export type UserStudyStats = {
+  streak: number;
+  streakCount: number; // Compatibility alias
+  lastStudiedDate: string | null; // Format: "YYYY-MM-DD"
+  cardsStudiedToday: number;
+  todayCardsStudied: number; // Compatibility alias
+  totalCardsStudied: number;
+  dailyGoal: number;
+};
+
+export type CardlyDatabase = {
   decks: Record<string, StoredDeck>;
+  statsByUser: Record<string, any>;
+  settings?: Record<string, unknown>;
 };
 
-const DATABASE_FILE_NAME = "CardlyDatabase.json";
-
-const DATABASE_FILE_URI = `${FileSystem.documentDirectory}${DATABASE_FILE_NAME}`;
-
-const EMPTY_DATABASE: CardlyDatabase = {
+const DEFAULT_DATABASE: CardlyDatabase = {
   decks: {},
+  statsByUser: {},
+  settings: {},
 };
 
-/**
- * Reads the local JSON database from phone storage.
- *
- * If this is the first time the app runs, it creates
- * CardlyDatabase.json automatically.
- */
-async function getDatabase(): Promise<CardlyDatabase> {
-  const fileInfo = await FileSystem.getInfoAsync(DATABASE_FILE_URI);
+let databaseMemoryCache: CardlyDatabase | null = null;
 
-  // No database file yet: create it with an empty decks object.
-  if (!fileInfo.exists) {
-    await FileSystem.writeAsStringAsync(
-      DATABASE_FILE_URI,
-      JSON.stringify(EMPTY_DATABASE, null, 2),
-      {
-        encoding: FileSystem.EncodingType.UTF8,
-      },
-    );
-
-    return EMPTY_DATABASE;
+export async function getDatabase(): Promise<CardlyDatabase> {
+  if (databaseMemoryCache) {
+    return databaseMemoryCache;
   }
 
   try {
-    const fileContent = await FileSystem.readAsStringAsync(DATABASE_FILE_URI, {
+    const info = await FileSystem.getInfoAsync(DB_FILE);
+
+    if (!info.exists) {
+      await saveDatabase(DEFAULT_DATABASE);
+      return DEFAULT_DATABASE;
+    }
+
+    const content = await FileSystem.readAsStringAsync(DB_FILE, {
       encoding: FileSystem.EncodingType.UTF8,
     });
 
-    // Protect against an accidentally empty file.
-    if (!fileContent.trim()) {
-      return EMPTY_DATABASE;
+    if (!content.trim()) {
+      await saveDatabase(DEFAULT_DATABASE);
+      return DEFAULT_DATABASE;
     }
 
-    return JSON.parse(fileContent) as CardlyDatabase;
-  } catch (error) {
-    console.error("Could not read Cardly local database:", error);
+    const parsed = JSON.parse(content) as CardlyDatabase;
 
-    // Avoid crashing the app if the JSON file becomes invalid.
-    return EMPTY_DATABASE;
+    if (!parsed || typeof parsed !== "object" || !parsed.decks) {
+      await saveDatabase(DEFAULT_DATABASE);
+      return DEFAULT_DATABASE;
+    }
+
+    if (!parsed.statsByUser) {
+      parsed.statsByUser = {};
+    }
+
+    databaseMemoryCache = parsed;
+    return parsed;
+  } catch (error) {
+    console.error("Failed to read database file:", error);
+    databaseMemoryCache = DEFAULT_DATABASE;
+    return DEFAULT_DATABASE;
   }
 }
 
-/**
- * Saves the full updated database to phone storage.
- */
-async function saveDatabase(database: CardlyDatabase): Promise<void> {
-  await FileSystem.writeAsStringAsync(
-    DATABASE_FILE_URI,
-    JSON.stringify(database, null, 2),
-    {
+export async function saveDatabase(data: CardlyDatabase): Promise<void> {
+  try {
+    const serialized = JSON.stringify(data, null, 2);
+    await FileSystem.writeAsStringAsync(DB_FILE, serialized, {
       encoding: FileSystem.EncodingType.UTF8,
-    },
-  );
+    });
+    databaseMemoryCache = data;
+  } catch (error) {
+    console.error("Failed to write database file:", error);
+    throw error;
+  }
 }
 
-/**
- * Creates a new deck in phone storage.
- *
- * This does NOT overwrite existing decks because each deck
- * receives a unique ID and is saved under database.decks[deck.id].
- */
+export async function clearDatabase(): Promise<void> {
+  databaseMemoryCache = DEFAULT_DATABASE;
+  await saveDatabase(DEFAULT_DATABASE);
+}
+
+// -------------------------------------------------------------
+// DECK OPERATIONS
+// -------------------------------------------------------------
+
 export async function createDeck(
   payload: CreateDeckPayload,
 ): Promise<StoredDeck> {
+  const database = await getDatabase();
   const now = new Date().toISOString();
+  const newDeckId = `deck_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-  const deck: StoredDeck = {
-    id: `deck_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-    title: payload.title.trim(),
-    description: payload.description.trim(),
+  const newDeck: StoredDeck = {
+    id: newDeckId,
+    user_id: payload.user_id ?? null,
+    title: payload.title,
+    description: payload.description,
     cover: payload.cover,
     cards: payload.cards,
+    server_id: payload.server_id ?? null,
     createdAt: now,
     updatedAt: now,
   };
 
-  const database = await getDatabase();
-
-  // Adds this deck while preserving every previously saved deck.
-  database.decks[deck.id] = deck;
-
+  database.decks[newDeckId] = newDeck;
   await saveDatabase(database);
 
-  console.log("Deck saved in phone storage:", deck);
-  console.log("Database file location:", DATABASE_FILE_URI);
-
-  return deck;
+  return newDeck;
 }
 
-/**
- * Returns every saved deck.
- */
-export async function getDecks(): Promise<StoredDeck[]> {
-  const database = await getDatabase();
-
-  return Object.values(database.decks).sort((firstDeck, secondDeck) => {
-    return (
-      new Date(secondDeck.createdAt).getTime() -
-      new Date(firstDeck.createdAt).getTime()
-    );
-  });
-}
-
-/**
- * Returns one deck by ID.
- */
-export async function getDeckById(deckId: string): Promise<StoredDeck | null> {
-  const database = await getDatabase();
-
-  return database.decks[deckId] ?? null;
-}
-
-/**
- * Updates an existing deck without touching other decks.
- * Useful later for editing title, cards, description, and cover.
- */
 export async function updateDeck(
   deckId: string,
-  changes: Partial<
-    Pick<StoredDeck, "title" | "description" | "cover" | "cards">
-  >,
-): Promise<StoredDeck> {
+  updatedFields: Partial<Omit<StoredDeck, "id" | "createdAt">>,
+): Promise<StoredDeck | null> {
   const database = await getDatabase();
+  const deck = database.decks[deckId];
+  if (!deck) return null;
 
-  const existingDeck = database.decks[deckId];
-
-  if (!existingDeck) {
-    throw new Error("Deck not found.");
-  }
-
+  const now = new Date().toISOString();
   const updatedDeck: StoredDeck = {
-    ...existingDeck,
-    ...changes,
-    updatedAt: new Date().toISOString(),
+    ...deck,
+    ...updatedFields,
+    updatedAt: now,
   };
 
   database.decks[deckId] = updatedDeck;
-
   await saveDatabase(database);
-
   return updatedDeck;
 }
 
-/**
- * Deletes only one deck from phone storage.
- */
-export async function deleteDeck(deckId: string): Promise<void> {
+export async function getDecks(
+  userId?: string | number | null,
+): Promise<StoredDeck[]> {
+  const database = await getDatabase();
+  const allDecks = Object.values(database.decks);
+
+  if (userId === undefined || userId === null || userId === "") {
+    return [];
+  }
+
+  return allDecks.filter((deck) => String(deck.user_id) === String(userId));
+}
+
+export async function getDeckById(
+  deckId: string,
+): Promise<StoredDeck | undefined> {
+  const database = await getDatabase();
+  return database.decks[deckId];
+}
+
+export async function deleteDeck(deckId: string): Promise<boolean> {
   const database = await getDatabase();
 
+  if (!database.decks[deckId]) {
+    return false;
+  }
+
   delete database.decks[deckId];
+  await saveDatabase(database);
+  return true;
+}
+
+// -------------------------------------------------------------
+// STUDY STATISTICS & CARD REVIEWS
+// -------------------------------------------------------------
+
+export async function getStudyStats(
+  userId: string | number,
+): Promise<UserStudyStats> {
+  const database = await getDatabase();
+  const today = new Date().toISOString().slice(0, 10);
+  const rawStats = database.statsByUser?.[String(userId)];
+
+  const streak = rawStats?.streak ?? rawStats?.streakCount ?? 0;
+  const lastStudiedDate = rawStats?.lastStudiedDate ?? null;
+  const rawCardsToday =
+    rawStats?.cardsStudiedToday ?? rawStats?.todayCardsStudied ?? 0;
+  const cardsToday = lastStudiedDate === today ? rawCardsToday : 0;
+  const total = rawStats?.totalCardsStudied ?? 0;
+  const dailyGoal = rawStats?.dailyGoal ?? 20;
+
+  return {
+    streak,
+    streakCount: streak,
+    lastStudiedDate,
+    cardsStudiedToday: cardsToday,
+    todayCardsStudied: cardsToday,
+    totalCardsStudied: total,
+    dailyGoal,
+  };
+}
+
+export async function getUserStats(
+  userId: string | number,
+): Promise<UserStudyStats> {
+  return getStudyStats(userId);
+}
+
+export type CardReviewRating = 1 | 2 | 3 | 4; // 1: Again, 2: Hard, 3: Good, 4: Easy
+
+export async function recordCardStudy(
+  userId: string | number,
+  deckId: string,
+  cardId: string,
+  rating: CardReviewRating,
+): Promise<void> {
+  const database = await getDatabase();
+  const key = String(userId);
+  const now = new Date();
+  const today = now.toISOString().split("T")[0];
+
+  // 1. Update Card in Deck
+  const deck = database.decks[deckId];
+  if (deck && deck.cards[cardId]) {
+    const card = deck.cards[cardId];
+    const prevReps = card.reps || 0;
+    const prevLapses = card.lapses || 0;
+
+    deck.cards[cardId] = {
+      ...card,
+      reps: prevReps + 1,
+      lapses: rating === 1 ? prevLapses + 1 : prevLapses,
+      last_review: now.toISOString(),
+      updatedAt: now.toISOString(),
+    };
+    deck.updatedAt = now.toISOString();
+  }
+
+  // 2. Update User Daily & Streak Stats
+  if (!database.statsByUser) {
+    database.statsByUser = {};
+  }
+
+  const currentStats = await getStudyStats(userId);
+
+  let newStreak = currentStats.streak;
+  const lastDate = currentStats.lastStudiedDate;
+
+  if (!lastDate) {
+    newStreak = 1;
+  } else if (lastDate !== today) {
+    const prevDateObj = new Date(lastDate);
+    const todayDateObj = new Date(today);
+    const diffTime = Math.abs(todayDateObj.getTime() - prevDateObj.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 1) {
+      newStreak += 1;
+    } else if (diffDays > 1) {
+      newStreak = 1;
+    }
+  }
+
+  const cardsToday =
+    currentStats.lastStudiedDate === today
+      ? currentStats.todayCardsStudied + 1
+      : 1;
+
+  database.statsByUser[key] = {
+    streak: newStreak,
+    streakCount: newStreak,
+    lastStudiedDate: today,
+    cardsStudiedToday: cardsToday,
+    todayCardsStudied: cardsToday,
+    totalCardsStudied: currentStats.totalCardsStudied + 1,
+    dailyGoal: currentStats.dailyGoal || 20,
+  };
 
   await saveDatabase(database);
-}
-
-/**
- * Development helper: deletes all saved decks.
- * Do not call this from the app unless you add a serious confirmation dialog.
- */
-export async function clearDatabase(): Promise<void> {
-  await saveDatabase(EMPTY_DATABASE);
-}
-
-/**
- * Useful for debugging.
- * This is the URI inside Expo's app sandbox, not a normal user-accessible
- * Downloads folder path.
- */
-export function getDatabaseFileUri(): string {
-  return DATABASE_FILE_URI;
 }

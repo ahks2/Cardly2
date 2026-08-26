@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 
 import Home from "../Screens/Home";
-import Review from "../Screens/Review";
 import Profile from "../Screens/Profile";
 import { AppColors } from "../Constant/Colors";
 import Courses from "../Screens/Courses";
@@ -34,10 +33,6 @@ const BottomTabsNavigation = () => {
             iconName = focused ? "home" : "home-outline";
           }
 
-          if (route.name === "Review") {
-            iconName = focused ? "albums" : "albums-outline";
-          }
-
           if (route.name === "Courses") {
             iconName = focused ? "book" : "book-outline";
           }
@@ -61,14 +56,6 @@ const BottomTabsNavigation = () => {
         component={Home}
         options={{
           tabBarLabel: "Home",
-        }}
-      />
-
-      <Tabs.Screen
-        name="Review"
-        component={Review}
-        options={{
-          tabBarLabel: "Review",
         }}
       />
 

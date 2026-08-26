@@ -8,6 +8,9 @@ import CreateDeckScreen from "../Screens/FlashCardDescription";
 import DeckCardsScreen from "../Screens/FlashCardsCreation";
 import FlashCardDescription from "../Screens/FlashCardDescription";
 import FlashCardsCreation from "../Screens/FlashCardsCreation";
+import CardFront from "../Screens/CardFront";
+import CardBack from "../Screens/CardBack";
+import StudySessionController from "../Screens/StudySessionController";
 
 const Tabs = createNativeStackNavigator();
 const MainAppNavigation = () => {
@@ -21,6 +24,13 @@ const MainAppNavigation = () => {
         component={FlashCardDescription}
       />
       <Tabs.Screen name="FlashCardsCreation" component={FlashCardsCreation} />
+      <Tabs.Screen name="CardFront" component={CardFront} />
+
+      <Tabs.Screen name="CardBack" component={CardBack} />
+      <Tabs.Screen
+        name="StudySessionController"
+        component={StudySessionController}
+      />
     </Tabs.Navigator>
   );
 };
